@@ -2,14 +2,39 @@
 <html>
 <head>
   <meta charset="utf-8" />
-  <title>Redirecting…</title>
+  <title>ContentTracker Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body { font-family: -apple-system, sans-serif; background: #1c1c1e; color: #fff; padding: 32px 20px; text-align: center; }
+    h1 { font-size: 20px; }
+    p { color: #d1d1d6; font-size: 15px; }
+    .code-box { background: #242426; border: 1px solid #3a3a3d; border-radius: 12px; padding: 20px; margin: 24px 0; word-break: break-all; font-family: monospace; font-size: 16px; }
+    button { background: #00d4ff; color: #0e0e0e; border: none; border-radius: 10px; padding: 14px 24px; font-size: 16px; font-weight: 600; }
+    .error { color: #ff453a; }
+  </style>
 </head>
 <body>
-  <p>Redirecting back to ContentTracker… <a id="l" href="#">Tap here if nothing happens.</a></p>
+  <div id="content"></div>
   <script>
-    var target = 'contenttracker://oauthredirect' + window.location.search;
-    document.getElementById('l').href = target;
-    window.location.replace(target);
+    var params = new URLSearchParams(window.location.search);
+    var code = params.get('code');
+    var error = params.get('error_description') || params.get('error');
+    var el = document.getElementById('content');
+
+    if (code) {
+      el.innerHTML =
+        '<h1>Copy this code</h1>' +
+        '<p>Go back to the ContentTracker app and paste it in.</p>' +
+        '<div class="code-box" id="code">' + code + '</div>' +
+        '<button id="copyBtn">Copy code</button>';
+      document.getElementById('copyBtn').addEventListener('click', function () {
+        navigator.clipboard.writeText(code).then(function () {
+          document.getElementById('copyBtn').textContent = 'Copied!';
+        });
+      });
+    } else {
+      el.innerHTML = '<h1 class="error">Login failed</h1><p>' + (error || 'No code was returned.') + '</p>';
+    }
   </script>
 </body>
 </html>
